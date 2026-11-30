@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b14">
+    <meta name="description" content="Blockchain-powered supply chain tracking and product traceability.">
+    <title>ChainTrace | Blockchain Supply Chain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body>
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+
+<header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">C</span>
+        <span>CHAIN<span class="accent">TRACE</span><small>SUPPLY CHAIN INTELLIGENCE</small></span>
+    </a>
+
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+    <nav class="nav-links">
+        <a class="active" href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('add_product') }}">Register Product</a>
+        <a href="{{ url_for('track_product') }}">Track Product</a>
+        <a class="nav-verify" href="{{ url_for('verify_chain') }}">Verify Chain ↗</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <div class="hero-content">
+            <div class="eyebrow"><span class="live-dot"></span> TRANSPARENT. TRACEABLE. TRUSTED.</div>
+
+            <h1>Every Product.<br>Every Journey.<br><span class="gradient-text">Every Block.</span></h1>
+
+            <p class="hero-description">
+                Follow products from their origin to their destination.
+                Record supply chain events in a persistent, hash-linked ledger
+                and verify the integrity of the tracking history.
+            </p>
+
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Explore Dashboard <span>→</span></a>
+                <a class="btn btn-secondary" href="{{ url_for('add_product') }}">＋ Register Product</a>
+            </div>
+
+            <div class="hero-trust">
+                <span><span class="check-mark">✓</span> SHA-256 hashing</span>
+                <span><span class="check-mark">✓</span> Persistent records</span>
+                <span><span class="check-mark">✓</span> Chain verification</span>
+            </div>
+        </div>
+
+        <div class="block-visual" aria-label="Illustration of linked blockchain blocks">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="block-core">
+                <span class="core-symbol">⬡</span>
+                <span>BLOCKCHAIN</span>
+                <small>SUPPLY NETWORK</small>
+            </div>
+            <div class="floating-block block-a"><span>▦</span><small>BLOCK 01</small><b>GENESIS</b></div>
+            <div class="floating-block block-b"><span>◈</span><small>BLOCK 02</small><b>PRODUCT</b></div>
+            <div class="floating-block block-c"><span>⇢</span><small>BLOCK 03</small><b>SHIPPING</b></div>
+            <div class="floating-block block-d"><span>✓</span><small>BLOCK 04</small><b>DELIVERY</b></div>
+            <span class="node node-one"></span>
+            <span class="node node-two"></span>
+            <span class="node node-three"></span>
+        </div>
+    </section>
+
+    <section class="section-heading">
+        <div>
+            <span class="section-kicker">SYSTEM OVERVIEW</span>
+            <h2>Your supply chain, <span class="accent">in focus.</span></h2>
+        </div>
+        <a class="text-link" href="{{ url_for('dashboard') }}">View all data →</a>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card">
+            <div class="stat-top"><span>REGISTERED PRODUCTS</span><span class="stat-icon">▣</span></div>
+            <div class="stat-number">{{ stats.total_products }}</div>
+            <div class="stat-caption">Unique products in the database</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-top"><span>TRACKING EVENTS</span><span class="stat-icon">⌘</span></div>
+            <div class="stat-number">{{ stats.total_events }}</div>
+            <div class="stat-caption">Recorded supply chain events</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-top"><span>LOCATIONS</span><span class="stat-icon">◎</span></div>
+            <div class="stat-number">{{ stats.total_locations }}</div>
+            <div class="stat-caption">Distinct recorded locations</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-top"><span>LEDGER INTEGRITY</span><span class="stat-icon">⬡</span></div>
+            <div class="stat-number status-number {{ 'text-success' if stats.chain_valid else 'text-danger' }}">
+                {{ "VALID" if stats.chain_valid else "INVALID" }}
+            </div>
+            <div class="stat-caption">Hash and chain-link verification</div>
+        </article>
+    </section>
+
+    <section class="feature-grid">
+        <a class="feature-card" href="{{ url_for('add_product') }}">
+            <span class="feature-icon">＋</span>
+            <h3>Product Registration</h3>
+            <p>Register product identities, manufacturers, categories and origins.</p>
+            <span class="feature-arrow">Create a product ↗</span>
+        </a>
+        <a class="feature-card" href="{{ url_for('update_tracking') }}">
+            <span class="feature-icon">⇄</span>
+            <h3>Shipment Tracking</h3>
+            <p>Record manufacturing, dispatch, transit and delivery milestones.</p>
+            <span class="feature-arrow">Record an event ↗</span>
+        </a>
+        <a class="feature-card" href="{{ url_for('track_product') }}">
+            <span class="feature-icon">⌕</span>
+            <h3>Product Traceability</h3>
+            <p>Explore a product's recorded journey and inspect its block hashes.</p>
+            <span class="feature-arrow">Trace a product ↗</span>
+        </a>
+        <a class="feature-card" href="{{ url_for('verify_chain') }}">
+            <span class="feature-icon">◇</span>
+            <h3>Integrity Verification</h3>
+            <p>Check whether stored event data and previous-hash links are consistent.</p>
+            <span class="feature-arrow">Verify the ledger ↗</span>
+        </a>
+    </section>
+
+    <section class="notice-panel">
+        <div class="notice-icon">i</div>
+        <div>
+            <h3>Know what the verification means</h3>
+            <p>This project uses a local hash-linked ledger. A valid result means the stored records pass the implemented integrity checks; it does not independently prove the real-world accuracy of the information or provide decentralized consensus.</p>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <span>© 2026 CHAINTRACE</span>
+    <span>BUILT FOR TRANSPARENT SUPPLY CHAINS</span>
+    <a href="{{ url_for('api_verify_chain') }}">API STATUS ↗</a>
+</footer>
+</body>
+</html>

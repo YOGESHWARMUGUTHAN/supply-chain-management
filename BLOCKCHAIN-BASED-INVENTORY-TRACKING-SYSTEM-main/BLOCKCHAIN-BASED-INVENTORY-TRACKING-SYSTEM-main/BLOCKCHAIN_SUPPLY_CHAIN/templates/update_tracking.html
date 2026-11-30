@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipment Tracking | ChainTrace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body>
+<div class="ambient ambient-two"></div>
+<header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">C</span><span>CHAIN<span class="accent">TRACE</span><small>SUPPLY CHAIN INTELLIGENCE</small></span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="nav-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('add_product') }}">Register Product</a>
+        <a class="active" href="{{ url_for('update_tracking') }}">Update Tracking</a>
+        <a href="{{ url_for('track_product') }}">Track Product</a>
+        <a class="nav-verify" href="{{ url_for('verify_chain') }}">Verify Chain ↗</a>
+    </nav>
+</header>
+
+<main class="container page-main narrow-main">
+    <div class="page-heading">
+        <div>
+            <span class="section-kicker">LOGISTICS MANAGEMENT / 03</span>
+            <h1>Track Every <span class="gradient-text">Move</span></h1>
+            <p>Add a new milestone to a product's recorded supply chain journey.</p>
+        </div>
+        <span class="large-page-icon">⇄</span>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash-message {{ category }}">{{ message }}</div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="panel form-panel">
+        <div class="panel-heading">
+            <div>
+                <span class="section-kicker">NEW LEDGER ENTRY</span>
+                <h2>Shipment Event</h2>
+            </div>
+            <span class="status-pill"><span class="live-dot"></span> READY</span>
+        </div>
+
+        {% if products %}
+        <form method="POST" action="{{ url_for('update_tracking') }}" class="app-form" data-validate-form>
+            <div class="form-group">
+                <label for="product_id">Select Product <span>*</span></label>
+                <select id="product_id" name="product_id" required>
+                    <option value="">Choose a product</option>
+                    {% for product in products %}
+                    <option value="{{ product.product_id }}">
+                        {{ product.name }} — {{ product.product_id }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="event">Supply Chain Stage <span>*</span></label>
+                    <select id="event" name="event" required>
+                        <option value="">Select an event</option>
+                        <option>Manufactured</option>
+                        <option>Stored in warehouse</option>
+                        <option>Dispatched</option>
+                        <option>In transit</option>
+                        <option>Received by distributor</option>
+                        <option>Delivered to retailer</option>
+                        <option>Delivered to customer</option>
+                        <option>Quality inspection completed</option>
+                        <option>Custom event</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Current Location <span>*</span></label>
+                    <input id="location" name="location" type="text" maxlength="150"
+                           placeholder="e.g. Bengaluru Warehouse" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="actor">Participant / Actor <span>*</span></label>
+                <input id="actor" name="actor" type="text" maxlength="100"
+                       placeholder="e.g. Logistics Team" required>
+                <small>Enter the name of the participant recording this milestone.</small>
+            </div>
+
+            <div class="form-note">
+                <span class="note-icon">⬡</span>
+                <div>
+                    <strong>Hash-linked event record</strong>
+                    <p>The backend assigns a timestamp, calculates the event hash, and links the event to the previous stored block.</p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Cancel</a>
+                <button class="btn btn-primary" type="submit">Save Tracking Event <span>→</span></button>
+            </div>
+        </form>
+        {% else %}
+        <div class="empty-state">
+            <span>▣</span>
+            <h3>No products available</h3>
+            <p>Register a product before recording its first shipment update.</p>
+            <a class="btn btn-primary" href="{{ url_for('add_product') }}">＋ Register Product</a>
+        </div>
+        {% endif %}
+    </section>
+</main>
+
+<footer class="footer">
+    <span>© 2026 CHAINTRACE</span>
+    <span>SUPPLY CHAIN EVENT MANAGEMENT</span>
+    <a href="{{ url_for('index') }}">BACK HOME ↑</a>
+</footer>
+</body>
+</html>

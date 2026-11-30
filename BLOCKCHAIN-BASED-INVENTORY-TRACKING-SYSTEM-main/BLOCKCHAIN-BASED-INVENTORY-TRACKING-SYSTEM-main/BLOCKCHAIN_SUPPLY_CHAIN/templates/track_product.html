@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Traceability | ChainTrace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body>
+<div class="ambient ambient-one"></div>
+<header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">C</span><span>CHAIN<span class="accent">TRACE</span><small>SUPPLY CHAIN INTELLIGENCE</small></span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="nav-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('add_product') }}">Register Product</a>
+        <a href="{{ url_for('update_tracking') }}">Update Tracking</a>
+        <a class="active" href="{{ url_for('track_product') }}">Track Product</a>
+        <a class="nav-verify" href="{{ url_for('verify_chain') }}">Verify Chain ↗</a>
+    </nav>
+</header>
+
+<main class="container page-main">
+    {% if product is defined and product %}
+        <div class="page-heading">
+            <div>
+                <span class="section-kicker">TRACEABILITY / PRODUCT RECORD</span>
+                <h1>Product <span class="gradient-text">Journey</span></h1>
+                <p>Inspect the stored history and integrity status for this product.</p>
+            </div>
+            <a class="btn btn-secondary" href="{{ url_for('track_product') }}">⌕ Search Another</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <section class="product-overview panel">
+            <div class="product-emblem">▣</div>
+            <div class="product-info">
+                <span class="section-kicker">PRODUCT IDENTITY</span>
+                <h2>{{ product.name }}</h2>
+                <p>{{ product.category }} <span class="dot-separator">•</span> {{ product.manufacturer }}</p>
+                <code class="product-id">{{ product.product_id }}</code>
+            </div>
+            <div class="verification-badge {{ 'verified' if chain_valid else 'failed' }}">
+                <span>{{ "✓" if chain_valid else "!" }}</span>
+                <div>
+                    <strong>{{ "CHAIN VALID" if chain_valid else "CHAIN INVALID" }}</strong>
+                    <small>{{ "Integrity checks passed" if chain_valid else "Integrity checks failed" }}</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="detail-grid">
+            <article class="detail-card"><span>ORIGIN</span><strong>{{ product.origin }}</strong></article>
+            <article class="detail-card"><span>PRODUCTION DATE</span><strong>{{ product.production_date }}</strong></article>
+            <article class="detail-card"><span>TRACKING EVENTS</span><strong>{{ history|length }}</strong></article>
+            <article class="detail-card"><span>REGISTERED</span><strong>{{ product.created_at }}</strong></article>
+        </section>
+
+        <section class="panel timeline-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">TRANSACTION HISTORY</span>
+                    <h2>Supply Chain Timeline</h2>
+                </div>
+                <a class="btn btn-secondary btn-small" href="{{ url_for('update_tracking') }}">＋ Add Event</a>
+            </div>
+
+            {% if history %}
+            <div class="timeline">
+                {% for event in history %}
+                <article class="timeline-item">
+                    <div class="timeline-marker">{{ loop.index }}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title-row">
+                            <h3>{{ event.event }}</h3>
+                            <span class="event-index">BLOCK #{{ event.block_index }}</span>
+                        </div>
+                        <div class="timeline-meta">
+                            <span>◎ {{ event.location }}</span>
+                            <span>◷ {{ event.timestamp }}</span>
+                            <span>♙ {{ event.actor }}</span>
+                        </div>
+                        <details class="hash-details">
+                            <summary>Inspect cryptographic record</summary>
+                            <div class="hash-box">
+                                <span>PREVIOUS HASH</span>
+                                <code>{{ event.previous_hash }}</code>
+                                <span>BLOCK HASH</span>
+                                <code>{{ event.hash }}</code>
+                            </div>
+                        </details>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <span>⌕</span>
+                <h3>No tracking events yet</h3>
+                <p>This product has no recorded journey events.</p>
+                <a class="btn btn-primary" href="{{ url_for('update_tracking') }}">Add Tracking Event</a>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="notice-panel">
+            <div class="notice-icon">i</div>
+            <div>
+                <h3>Verification scope</h3>
+                <p>The displayed status checks the entire stored event chain, including its hashes, sequential block indexes and previous-hash links. It does not establish that a recorded shipment actually occurred or that the ledger has decentralized consensus.</p>
+            </div>
+        </section>
+
+    {% else %}
+        <section class="track-hero">
+            <div class="eyebrow"><span class="live-dot"></span> PRODUCT TRACEABILITY PORTAL</div>
+            <h1>Trace the journey.<br><span class="gradient-text">Trust the record.</span></h1>
+            <p>Enter a product ID to inspect its origin, recorded milestones, locations and blockchain integrity status.</p>
+
+            <form method="POST" action="{{ url_for('track_product') }}" class="track-search" data-validate-form>
+                <span class="search-symbol">⌕</span>
+                <input type="text" name="product_id" maxlength="50" placeholder="Enter product ID, e.g. RICE001" required aria-label="Product ID">
+                <button class="btn btn-primary" type="submit">Track Product →</button>
+            </form>
+
+            <div class="track-hints">
+                <span>✓ Recorded history</span>
+                <span>✓ Block hash inspection</span>
+                <span>✓ Integrity verification</span>
+            </div>
+        </section>
+
+        <section class="feature-grid track-features">
+            <article class="feature-card">
+                <span class="feature-icon">◎</span>
+                <h3>Origin Visibility</h3>
+                <p>Inspect the recorded manufacturing origin and product details.</p>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon">⇢</span>
+                <h3>Journey History</h3>
+                <p>Follow shipment milestones in their recorded order.</p>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon">◇</span>
+                <h3>Hash Verification</h3>
+                <p>Check the stored ledger's hash and linkage consistency.</p>
+            </article>
+        </section>
+    {% endif %}
+</main>
+
+<footer class="footer">
+    <span>© 2026 CHAINTRACE</span>
+    <span>PRODUCT TRACEABILITY</span>
+    <a href="{{ url_for('index') }}">BACK HOME ↑</a>
+</footer>
+</body>
+</html>
